@@ -35,6 +35,32 @@ layout: default
   {% endcase %}
 {% endfor %}
 
+{% comment %}
+  superseded posts: a post with front matter `superseded_by: <url of newer
+  post>` gets a notice linking to the newer post, the newer post gets a notice
+  linking back, and the superseded post is left out of listings that include
+  list_news.liquid with hide_superseded=true (events.md and positions.md)
+{% endcomment %}
+{% if page.superseded_by %}
+  {% assign successor = site.posts | where: "url", page.superseded_by | first %}
+  {% unless successor %}
+    {{ "superseded_by: no post with url '" | append: page.superseded_by | append: "'" | fail_build }}
+  {% endunless %}
+  {% if successor.url == page.url %}
+    {{ "superseded_by: a post cannot supersede itself" | fail_build }}
+  {% endif %}
+  {% comment %}
+    the newer post must have all categories of the older one, since otherwise
+    hiding the older post would remove the event or position from its listing
+  {% endcomment %}
+  {% for category in page.categories %}
+    {% unless successor.categories contains category %}
+      {{ "superseded_by: '" | append: page.superseded_by | append: "' lacks category '" | append: category | append: "'" | fail_build }}
+    {% endunless %}
+  {% endfor %}
+{% endif %}
+{% assign predecessors = site.posts | where: "superseded_by", page.url %}
+
 {% comment %} generate page {% endcomment %}
 <h2>{{ page.title }}</h2>
 <p class="post_dates">
@@ -56,4 +82,18 @@ layout: default
     deadline: {{ page.deadline }}
   {% endif %}
 </p>
+{% if successor %}
+  <p>
+    <strong>Superseded:</strong> see the
+    <a href="{{ successor.url }}">updated announcement</a>
+    (published {{ successor.date | date: "%Y-%m-%d" }}).
+  </p>
+{% endif %}
+{% for predecessor in predecessors %}
+  <p>
+    <strong>Update</strong> of an
+    <a href="{{ predecessor.url }}">earlier announcement</a>
+    (published {{ predecessor.date | date: "%Y-%m-%d" }}).
+  </p>
+{% endfor %}
 {{ content }}

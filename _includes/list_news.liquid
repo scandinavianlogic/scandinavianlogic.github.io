@@ -8,6 +8,19 @@
       {% assign posts = posts | sort: "deadline" | reverse %}
   {% endcase %}
 {% endif %}
+{% if include.hide_superseded %}
+  {% comment %}
+    keep the posts without superseded_by; a loop since a where_exp condition
+    cannot be negated
+  {% endcomment %}
+  {% assign kept = "" | split: "" %}
+  {% for item in posts %}
+    {% unless item.superseded_by %}
+      {% assign kept = kept | push: item %}
+    {% endunless %}
+  {% endfor %}
+  {% assign posts = kept %}
+{% endif %}
 {% if include.limit %}
   {% assign posts = site.posts | slice: 0, include.limit %}
 {% endif %}
