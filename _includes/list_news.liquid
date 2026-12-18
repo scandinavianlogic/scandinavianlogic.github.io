@@ -22,7 +22,7 @@
   {% assign posts = kept %}
 {% endif %}
 {% if include.limit %}
-  {% assign posts = site.posts | slice: 0, include.limit %}
+  {% assign posts = posts | slice: 0, include.limit %}
 {% endif %}
 <table class="posts_list">
   {% case include.category %}
