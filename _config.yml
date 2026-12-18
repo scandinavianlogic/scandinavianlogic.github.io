@@ -15,3 +15,5 @@ feed:
 future: true
 exclude:
   - "TODO.md"
+  - "_doctor_config.yml"
+  - ".anders_files"
